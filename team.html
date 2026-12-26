@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>داشبورد TALIN</title>
+<style>
+  body{font-family:system-ui,sans-serif;background:#fdf6f8;color:#3d2430;margin:0;padding:16px}
+  main{max-width:820px;margin:auto}
+  h1{color:#a4133c;font-size:24px;margin:4px 0} h2{font-size:18px;margin-top:28px}
+  .card{background:#fff;border:1px solid #f3d7e0;border-radius:16px;padding:16px;margin:12px 0}
+  label{display:block;margin:10px 0 4px;font-weight:600}
+  input,select{width:100%;padding:10px;border:1px solid #e5b8c7;border-radius:10px;box-sizing:border-box;font:inherit}
+  button{background:#c2185b;color:#fff;border:0;border-radius:12px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;margin-top:10px}
+  button.ghost{background:#fff;color:#c2185b;border:1px solid #c2185b}
+  button.small{padding:6px 12px;margin:4px 0 0 6px;font-size:14px}
+  .err{color:#b00020;font-weight:700}.ok{color:#1b7a43;font-weight:700}
+  .badge{display:inline-block;padding:2px 10px;border-radius:99px;background:#fde7ef;font-weight:700}
+  .badge.done{background:#dff5e6}.badge.cancel{background:#eee}.badge.spam{background:#ffe1e1;color:#b00020;border:1px solid #b00020}
+  .totals{display:flex;gap:10px;flex-wrap:wrap}.totals .card{flex:1;text-align:center;min-width:110px}
+  .totals b{font-size:22px;display:block}
+  .muted{color:#8a6b78;font-size:14px}
+  .filters button{margin-inline-end:6px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>داشبورد TALIN</h1>
+  <p class="muted">كل ما يخص TALIN: الستور والأوردرات والمسوقين وفيسبوك. لأحمد بس، مش ظاهرة للعملاء.</p>
+
+  <section id="loginCard" class="card">
+    <label for="code">كود الأدمن</label>
+    <input id="code" autocomplete="off" placeholder="كود الدخول" dir="ltr">
+    <button id="loginBtn">دخول</button>
+    <p id="loginMsg" class="err"></p>
+  </section>
+
+  <section id="app" hidden>
+    <p><button id="refreshBtn" class="ghost small">حدّث</button>
+       <button id="logoutBtn" class="ghost small">خروج</button></p>
+    <div class="totals">
+      <div class="card"><b id="tOrders">0</b>أوردر</div>
+      <div class="card"><b id="tPieces">0</b>قطعة كلها</div>
+      <div class="card"><b id="tDelivered">0</b>قطعة اتسلمت</div>
+      <div class="card"><b id="tPending">0</b>قطعة لسه</div>
+    </div>
+
+    <h2>TALIN — الستور وفيسبوك</h2>
+    <div class="card">
+      <div><a href="https://www.facebook.com/talin.lingerie" target="_blank" rel="noopener"><button class="ghost small" type="button">صفحة TALIN على فيسبوك</button></a>
+      <a href="https://talin-store.pages.dev" target="_blank" rel="noopener"><button class="ghost small" type="button">ستور TALIN</button></a>
+      <a href="https://talin-store.pages.dev/marketers.html" target="_blank" rel="noopener"><button class="ghost small" type="button">لينك المسوقين</button></a></div>
+      <div id="catalogSummary" class="muted" style="margin-top:10px">بيتحسب ملخص الموديلات…</div>
+    </div>
+
+    <h2>الأوردرات</h2>
+    <div class="filters">
+      <button data-filter="all" class="ghost small">الكل</button>
+      <button data-filter="pending" class="ghost small">اللي لسه</button>
+      <button data-filter="done" class="ghost small">اللي اتسلم</button>
+      <button data-filter="spam" class="ghost small">مشبوه — راجعه</button>
+    </div>
+    <div id="orders"></div>
+
+    <h2>المسوقين</h2>
+    <div class="card">
+      <label for="marketerName">الاسم الكامل للمسوق الجديد</label>
+      <input id="marketerName" placeholder="الاسم الأول واسم العيلة">
+      <label for="marketerPhone">رقم الموبايل (لازم يكون عليه واتساب)</label>
+      <input id="marketerPhone" inputmode="tel" placeholder="01xxxxxxxxx">
+      <p class="muted"><b>شرط مهم:</b> رقم المسوق لازم يكون عليه واتساب، عشان نبعتله العمولة وإثبات الدفع سكرين شوت على الواتساب.</p>
+      <label for="marketerPayoutMethod">طريقة استلام العمولة</label>
+      <select id="marketerPayoutMethod">
+        <option value="">المسوق يكملها أول دخول</option>
+        <option value="vodafone_cash">فودافون كاش</option>
+        <option value="instapay">انستا باي</option>
+      </select>
+      <label for="marketerPayoutAccount">رقم الكاش أو رقم/حساب انستا باي</label>
+      <input id="marketerPayoutAccount" placeholder="01xxxxxxxxx أو حساب انستا باي">
+      <button id="addMarketerBtn">ضيف وولّد كوده</button>
+      <p id="marketerMsg"></p>
+    </div>
+    <div id="marketers"></div>
+  </section>
+</main>
+<script src="catalog.js?v=20261226-0355"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const STATUSES = ["جديد — مستني تأكيد واتساب", "اتأكد", "اتشحن", "اتسلّم", "ملغي"];
+let filter = "all", allOrders = [], allMarketers = [];
+
+function code() { return sessionStorage.getItem("talin-team-code") || ""; }
+async function api(path, opts = {}) {
+  const res = await fetch(path, {
+    ...opts,
+    headers: { "content-type": "application/json", "x-admin-code": code(), ...(opts.headers || {}) },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+  return data;
+}
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+async function login() {
+  sessionStorage.setItem("talin-team-code", $("code").value.trim().toUpperCase());
+  try {
+    await api("/api/team/login", { method: "POST", body: "{}" });
+    $("loginCard").hidden = true; $("app").hidden = false;
+    await refresh();
+  } catch {
+    sessionStorage.removeItem("talin-team-code");
+    $("loginMsg").textContent = "الكود غلط يا أحمد";
+  }
+}
+
+function renderCatalogSummary() {
+  const models = window.TALIN_CATALOG?.models || [];
+  const labels = window.TALIN_CATALOG?.categoryLabels || {};
+  const counts = {};
+  for (const m of models) counts[m.category] = (counts[m.category] || 0) + 1;
+  const parts = Object.keys(labels).map((k) => `${labels[k]}: <b>${counts[k] || 0}</b>`);
+  $("catalogSummary").innerHTML =
+    `الموديلات في الستور: <b>${models.length} موديل</b> · ` + parts.join(" · ");
+}
+
+async function refresh() {
+  renderCatalogSummary();
+  const [o, m] = await Promise.all([
+    api("/api/orders?limit=200"), api("/api/marketers"),
+  ]);
+  allOrders = o.orders;
+  allMarketers = m.marketers || [];
+  $("tOrders").textContent = allOrders.length;
+  $("tPieces").textContent = allOrders.reduce((s, x) => s + x.pieceCount, 0);
+  $("tDelivered").textContent = allOrders.filter((x) => x.status === "اتسلّم")
+    .reduce((s, x) => s + x.pieceCount, 0);
+  $("tPending").textContent = allOrders
+    .filter((x) => x.status !== "اتسلّم" && x.status !== "ملغي")
+    .reduce((s, x) => s + x.pieceCount, 0);
+  renderOrders(); renderMarketers(m.marketers);
+}
+
+function renderOrders() {
+  const list = allOrders.filter((o) =>
+    filter === "all" ? true :
+    filter === "spam" ? Boolean(o.spamFlag) :
+    filter === "done" ? o.status === "اتسلّم" :
+    o.status !== "اتسلّم" && o.status !== "ملغي");
+  $("orders").innerHTML = list.length ? list.map((o) => `
+    <div class="card">
+      <b>${esc(o.orderRef)}</b>
+      <span class="badge ${o.status === "اتسلّم" ? "done" : o.status === "ملغي" ? "cancel" : ""}">${esc(o.status)}</span>
+      ${o.marketer ? `<span class="badge">مسوق: ${esc(o.marketer)}</span>` : ""}
+      ${o.spamFlag ? `<span class="badge spam">⚠️ مشبوه — راجعه</span>
+      <div class="err">سبب الشك: ${esc(o.spamFlag)} — اتأكد من العميلة على واتساب قبل الشحن، وتغيير الحالة بيشيل العلامة.</div>` : ""}
+      <div>${(o.items || []).map((i) =>
+        `كود ${esc(i.code)}${i.color ? "، " + esc(i.color) : ""}${i.sizeChoice ? "، مقاس " + esc(i.sizeChoice) : ""} × ${i.quantity}`).join("<br>")}</div>
+      <div>قطع: <b>${o.pieceCount}</b> · الإجمالي: <b>${o.total ?? "—"} جنيه</b>
+        ${o.deposit ? `· ديبوزيت: <b>${o.deposit}</b> · الباقي: <b>${o.remainder}</b>` : ""}</div>
+      <div>${esc(o.customerName)} · ${esc(o.phone1)} · ${esc(o.phone2)}</div>
+      <div class="muted">${esc(o.region)} — ${esc(o.address)}</div>
+      <label>الحالة</label>
+      <select data-ref="${esc(o.orderRef)}" class="statusSel">
+        ${STATUSES.map((s) => `<option ${s === o.status ? "selected" : ""}>${s}</option>`).join("")}
+      </select>
+      <label>المسوق</label>
+      <select data-ref="${esc(o.orderRef)}" data-pieces="${o.pieceCount}" data-status="${esc(o.status)}" class="marketerSel">
+        <option value="" ${o.marketer ? "" : "selected"}>من غير مسوق</option>
+        ${(o.marketer && !allMarketers.some((m) => m.name === o.marketer)
+          ? `<option value="${esc(o.marketer)}" selected>${esc(o.marketer)}</option>` : "")}
+        ${allMarketers.map((m) => `<option value="${esc(m.name)}" ${m.name === o.marketer ? "selected" : ""}>${esc(m.fullName || m.name)}${m.active ? "" : " (معطّل)"}</option>`).join("")}
+      </select>
+    </div>`).join("") : '<div class="card">مفيش أوردرات هنا</div>';
+  document.querySelectorAll(".statusSel").forEach((sel) =>
+    sel.addEventListener("change", async () => {
+      sel.disabled = true;
+      try {
+        await api("/api/orders", { method: "PATCH",
+          body: JSON.stringify({ orderRef: sel.dataset.ref, status: sel.value }) });
+        await refresh();
+      } catch (e) { alert("ما اتغيرتش: " + e.message); sel.disabled = false; }
+    }));
+  document.querySelectorAll(".marketerSel").forEach((sel) =>
+    sel.addEventListener("change", async () => {
+      const name = sel.value;
+      const commission = Number(sel.dataset.pieces || 0) * 45;
+      const msg = name
+        ? `إسناد الأوردر ${sel.dataset.ref} للمسوق ${name}؟` +
+          (sel.dataset.status === "اتسلّم"
+            ? ` الأوردر اتسلّم، فعمولته ${commission} جنيه هتظهر مستحقة عند ${name} وزرار «صفّرت العمولة» هيشتغل.`
+            : ` عمولته ${commission} جنيه هتتحسب عند ${name}.`)
+        : `فك إسناد الأوردر ${sel.dataset.ref} من المسوق؟ عمولته هتتشال من عنده.`;
+      if (!confirm(msg)) { renderOrders(); return; }
+      sel.disabled = true;
+      try {
+        await api("/api/orders", { method: "PATCH",
+          body: JSON.stringify({ orderRef: sel.dataset.ref, marketer: name }) });
+        await refresh();
+      } catch (e) { alert("الإسناد ما تمش: " + e.message); renderOrders(); }
+    }));
+}
+
+function payoutMethodLabel(method) {
+  return method === "vodafone_cash" ? "فودافون كاش" :
+    method === "instapay" ? "انستا باي" : "لسه ما اختارش";
+}
+function payoutLogHtml(payouts) {
+  if (!payouts?.length) return '<div class="muted">سجل دفعات العمولة: لسه مفيش دفعات.</div>';
+  const paidTotal = payouts.reduce((sum, x) => sum + x.amount, 0);
+  return `<div>سجل دفعات العمولة (اللي اتدفع قبل كده: <b>${paidTotal} جنيه</b>):</div>` +
+    payouts.map((x) => `<div class="muted">• ${esc(new Date(x.paidAt).toLocaleString("ar-EG"))}
+      — ${x.pieces} قطعة — <b>${x.amount} جنيه</b>
+      — ${esc(payoutMethodLabel(x.payoutMethod))}${x.payoutAccount ? ` على <span dir="ltr">${esc(x.payoutAccount)}</span>` : ""}</div>`).join("");
+}
+function payoutLabel(m) {
+  return m.payoutMethod === "vodafone_cash" ? "فودافون كاش" :
+    m.payoutMethod === "instapay" ? "انستا باي" : "لسه ما اختارش";
+}
+function renderMarketers(marketers) {
+  $("marketers").innerHTML = marketers.length ? marketers.map((m) => {
+    const deliveredCommission = m.deliveredCommission ?? Number(m.delivered_pieces || 0) * 45;
+    const pendingCommission = m.pendingCommission ?? Number(m.pending_pieces || 0) * 45;
+    const totalCommission = m.totalCommission ?? deliveredCommission + pendingCommission;
+    const wa = /^01\d{9}$/.test(m.phone || "") ? `https://wa.me/20${m.phone.slice(1)}` : "";
+    return `
+    <div class="card">
+      <div><b>${esc(m.fullName || m.name)}</b>
+      <span class="badge ${m.active ? "done" : "cancel"}">${m.active ? "شغال" : "معطّل"}</span>
+      ${m.profileComplete ? "" : '<span class="badge cancel">بياناته ناقصة</span>'}</div>
+      <div>رقم التليفون: ${m.phone ? `<b dir="ltr">${esc(m.phone)}</b>` : "الرقم لسه ما اتسجلش"}
+        ${wa ? `<a href="${wa}" target="_blank" rel="noopener"><button class="ghost small" type="button">واتساب</button></a>` : ""}</div>
+      <div>كود الدخول: ${m.code ? `<b dir="ltr">${esc(m.code)}</b>
+        <button class="ghost small copyCode" type="button" data-code="${esc(m.code)}">انسخ الكود</button>`
+        : "اعمل تجديد كود عشان يظهر"}</div>
+      <div>طريقة استلام العمولة: <b>${esc(payoutLabel(m))}</b> · الرقم اللي هيتبعت عليه:
+        ${m.payoutAccount ? `<b dir="ltr">${esc(m.payoutAccount)}</b>` : "<b>رقم استلام العمولة لسه ما اتسجلش</b>"}</div>
+      <div>أوردرات: ${m.orders} (اتسلم ${m.delivered_orders} · لسه ${m.pending_orders})
+        · قطع لسه: <b>${m.pending_pieces}</b>
+        · قطع اتسلمت وعمولتها مستحقة: <b>${m.delivered_pieces}</b></div>
+      <div>عمولة مستحقة (45 جنيه/قطعة): <b>${m.dueCommission ?? totalCommission} جنيه</b>
+        <span class="muted">(اللي اتسلم ${deliveredCommission} · اللي لسه ${pendingCommission})</span></div>
+      <button class="small" data-act="settle" data-name="${esc(m.name)}"
+        data-amount="${deliveredCommission}" data-pieces="${m.delivered_pieces}"
+        data-method="${esc(payoutLabel(m))}" data-account="${esc(m.payoutAccount || "")}"
+        ${m.delivered_pieces > 0 ? "" : "disabled style=\"opacity:.5\""}>صفّرت العمولة</button>
+      ${payoutLogHtml(m.payouts)}
+      <button class="ghost small" data-act="regen" data-name="${esc(m.name)}">جدّد الكود</button>
+      <button class="ghost small" data-act="toggle" data-name="${esc(m.name)}" data-active="${m.active}">${m.active ? "عطّل" : "فعّل"}</button>
+      <button class="ghost small" data-act="edit" data-name="${esc(m.name)}">عدّل بياناته</button>
+      <form class="profileEdit" data-name="${esc(m.name)}" hidden>
+        <label>الاسم الكامل</label><input name="fullName" value="${esc(m.fullName || m.name)}" required>
+        <label>رقم الموبايل (لازم يكون عليه واتساب)</label>
+        <input name="phone" value="${esc(m.phone || "")}" inputmode="tel" placeholder="01xxxxxxxxx" required>
+        <label>طريقة استلام العمولة</label>
+        <select name="payoutMethod" required>
+          <option value="vodafone_cash" ${m.payoutMethod === "vodafone_cash" ? "selected" : ""}>فودافون كاش</option>
+          <option value="instapay" ${m.payoutMethod === "instapay" ? "selected" : ""}>انستا باي</option>
+        </select>
+        <label>رقم الكاش أو رقم/حساب انستا باي</label>
+        <input name="payoutAccount" value="${esc(m.payoutAccount || "")}" required>
+        <button class="small">حفظ البيانات</button>
+      </form>
+    </div>`;
+  }).join("") : '<div class="card">لسه مفيش مسوقين</div>';
+  document.querySelectorAll(".copyCode").forEach((btn) =>
+    btn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.code);
+        btn.textContent = "اتنسخ ✓";
+        setTimeout(() => { btn.textContent = "انسخ الكود"; }, 1500);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = btn.dataset.code; document.body.appendChild(ta);
+        ta.select(); document.execCommand("copy"); ta.remove();
+        btn.textContent = "اتنسخ ✓";
+        setTimeout(() => { btn.textContent = "انسخ الكود"; }, 1500);
+      }
+    }));
+  document.querySelectorAll("#marketers > .card > button").forEach((btn) =>
+    btn.addEventListener("click", async () => {
+      if (btn.dataset.act === "settle") {
+        const ok = confirm(`تصفير عمولة ${btn.dataset.name}: ${btn.dataset.amount} جنيه عن ${btn.dataset.pieces} قطعة اتسلمت، ${btn.dataset.method}${btn.dataset.account ? " على " + btn.dataset.account : ""}. القطع اللي لسه هتفضل بعمولتها. متأكد؟`);
+        if (!ok) return;
+        btn.disabled = true;
+        try {
+          await api("/api/marketers", { method: "PATCH",
+            body: JSON.stringify({ name: btn.dataset.name, settleCommission: true }) });
+          await refresh();
+        } catch (e) { alert("التصفير ما تمش: " + e.message); btn.disabled = false; }
+        return;
+      }
+      if (btn.dataset.act === "edit") {
+        const form = btn.parentElement.querySelector(".profileEdit");
+        form.hidden = !form.hidden;
+        return;
+      }
+      try {
+        const body = btn.dataset.act === "regen"
+          ? { name: btn.dataset.name, regenerate: true }
+          : { name: btn.dataset.name, active: btn.dataset.active !== "1" };
+        const r = await api("/api/marketers", { method: "PATCH", body: JSON.stringify(body) });
+        if (r.code) showCode(r.name, r.code);
+        await refresh();
+      } catch (e) { alert(e.message); }
+    }));
+  document.querySelectorAll(".profileEdit").forEach((form) =>
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const f = new FormData(form);
+      try {
+        await api("/api/marketers", { method: "PATCH", body: JSON.stringify({
+          name: form.dataset.name, fullName: f.get("fullName"), phone: f.get("phone"),
+          payoutMethod: f.get("payoutMethod"), payoutAccount: f.get("payoutAccount"),
+        }) });
+        await refresh();
+      } catch (err) { alert("البيانات ما اتحفظتش: اتأكد من رقم الموبايل والكاش/انستا باي"); }
+    }));
+}
+
+function showCode(name, codeValue) {
+  $("marketerMsg").innerHTML =
+    `<span class="ok">كود ${esc(name)}: <b dir="ltr">${esc(codeValue)}</b> — هيفضل ظاهر في قائمة المسوقين تحت اسمه، ابعته للمسوق</span>`;
+}
+
+$("loginBtn").addEventListener("click", login);
+$("code").addEventListener("keydown", (e) => { if (e.key === "Enter") login(); });
+$("logoutBtn").addEventListener("click", () => {
+  sessionStorage.removeItem("talin-team-code"); location.reload();
+});
+$("refreshBtn").addEventListener("click", refresh);
+document.querySelectorAll(".filters button").forEach((b) =>
+  b.addEventListener("click", () => { filter = b.dataset.filter; renderOrders(); }));
+$("addMarketerBtn").addEventListener("click", async () => {
+  const name = $("marketerName").value.trim();
+  if (name.length < 2) { $("marketerMsg").innerHTML = '<span class="err">اكتب الاسم</span>'; return; }
+  try {
+    const r = await api("/api/marketers", { method: "POST", body: JSON.stringify({
+      name,
+      phone: $("marketerPhone").value.trim(),
+      payoutMethod: $("marketerPayoutMethod").value,
+      payoutAccount: $("marketerPayoutAccount").value.trim(),
+    }) });
+    showCode(r.name, r.code);
+    $("marketerName").value = ""; $("marketerPhone").value = "";
+    $("marketerPayoutMethod").value = ""; $("marketerPayoutAccount").value = "";
+    await refresh();
+  } catch (e) {
+    $("marketerMsg").innerHTML = `<span class="err">${e.message === "marketer exists" ? "المسوق موجود أصلًا" :
+      e.message === "invalid profile" ? "اتأكد من الاسم الكامل ورقم موبايل 11 رقم يبدأ بـ01 وعليه واتساب ورقم الكاش/انستا باي" :
+      esc(e.message)}</span>`;
+  }
+});
+if (code()) { $("code").value = code(); login(); }
+</script>
+</body>
+</html>

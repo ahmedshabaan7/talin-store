@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="description" content="TALIN — Lingerie & Homewear. تالين ستور: لانجيري وهوم وير وأطفالي، One Size وBig Size، الدفع عند الاستلام، والطلب واتساب 01020540181." />
+<link rel="icon" type="image/png" href="favicon.png" />
+<title>TALIN | Lingerie &amp; Homewear — تالين ستور</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@500;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css?v=20261226-0355" />
+</head>
+<body>
+<main class="wrap">
+  <header class="hero">
+    <div class="brandrow">
+      <img class="brandlogo" src="assets/talin-logo.webp" alt="لوجو TALIN الذهبي — تالين ستور" />
+      <div>
+        <p class="brand" dir="ltr">TALIN</p>
+        <p class="brandsub" dir="ltr">LINGERIE &amp; HOMEWEAR</p>
+        <p class="slogan">أنوثتك وراحتك كل يوم</p>
+      </div>
+    </div>
+    <img class="herobanner" src="assets/talin-banner.webp" alt="بانر TALIN — Lingerie &amp; Homewear، أنوثتك وراحتك كل يوم" />
+    <h1>دفا الشتا وصل، اختاري موديلك واطلبي</h1>
+    <p class="sub">تالين ستور · Lingerie وHomewear وKids وMen · One Size وBig Size</p>
+    <p class="lead">السعر مكتوب على كل موديل، والدفع عند الاستلام. اختاري الموديل واملّي بياناتك وهنأكد معاكي الطلب.</p>
+    <ul class="chips">
+      <li>الدفع عند الاستلام</li>
+      <li>معاينة عند الاستلام</li>
+      <li>استبدال أول 24 ساعة</li>
+    </ul>
+  </header>
+
+  <nav class="catnav" id="catNav" aria-label="أقسام الستور"></nav>
+
+  <section aria-label="الموديلات">
+    <div class="sectionhead">
+      <h2 id="sectionTitle">كل الموديلات</h2>
+      <p id="sectionCount" class="dim"></p>
+    </div>
+    <div class="filterbar">
+      <div class="filterrow">
+        <button type="button" id="openFilters" class="filterbtn" aria-haspopup="dialog" aria-expanded="false" aria-label="افتحي فلاتر المقاس والقسم">
+          المقاس والقسم
+          <span id="filterSummary" class="filtersummary"></span>
+        </button>
+        <select id="sort" aria-label="ترتيب الموديلات">
+          <option value="default">الترتيب الأساسي</option>
+          <option value="priceAsc">السعر: من الأقل</option>
+          <option value="priceDesc">السعر: من الأعلى</option>
+        </select>
+      </div>
+      <input id="search" aria-label="ابحثي بكود الموديل" inputmode="numeric" placeholder="ابحثي بكود الموديل، زي 3166" />
+      <div id="activeFilters" class="activefilters" aria-label="الفلاتر الشغالة"></div>
+    </div>
+    <div id="empty" class="empty" hidden>
+      <p id="emptyText"></p>
+      <button type="button" id="emptyBtn" class="primarybtn"></button>
+    </div>
+    <div id="grid" class="grid"></div>
+  </section>
+
+  <section aria-label="الشحن والسياسات" class="policies">
+    <h2>الشحن والاستلام</h2>
+    <div class="card">
+      <ul>
+        <li>الدفع عند الاستلام، والمعاينة متاحة عند الاستلام.</li>
+      <li>الطلبات 5 قطع أو أكتر: ديبوزيت 20% من الإجمالي شامل الشحن، انستا باي أو فودافون كاش على 01015484013، والباقي عند الاستلام.</li>
+        <li>الاستبدال خلال أول 24 ساعة من الاستلام.</li>
+        <li>لا يوجد استرجاع، وفي حالة الاسترجاع تشرفينا في المكتب.</li>
+      </ul>
+      <details>
+        <summary>أسعار الشحن حسب المنطقة</summary>
+        <ul id="shippingList" class="shippinglist"></ul>
+      </details>
+    </div>
+  </section>
+
+  <footer>
+    <p>عايزة تسألي عن موديل قبل الطلب؟</p>
+    <a id="footerWa" class="primarybtn inline" target="_blank" rel="noreferrer"></a>
+    <p class="fb">تابعي الجديد على <a href="https://www.facebook.com/talin.lingerie" target="_blank" rel="noreferrer">صفحة تالين على فيسبوك</a></p>
+  </footer>
+</main>
+
+<div id="drawer" class="overlay" hidden>
+  <div class="drawer" role="dialog" aria-modal="true" aria-label="فلاتر المقاس والقسم">
+    <div class="drawerhead">
+      <h2>المقاس والقسم</h2>
+      <button type="button" id="closeFilters" class="pillbtn" aria-label="اقفلي الفلاتر">قفل</button>
+    </div>
+    <p class="grouplabel">المقاس</p>
+    <div id="sizeOptions" class="optionlist" role="group" aria-label="قسم المقاس"></div>
+    <p class="grouplabel">القسم</p>
+    <div id="catOptions" class="optionlist" role="group" aria-label="قسم الموديلات"></div>
+    <p class="note">الهوم وير فيه الترنجات والفساتين والبيجامات، وبيجامات 5XL و6XL في الـBig Size. قسم الرجالي جديد وموديلاته بتنزل هنا أول بأول، وفلتر المقاس للموديلات النسائية.</p>
+    <div class="drawerfoot">
+      <button type="button" id="showResults" class="primarybtn big"></button>
+      <button type="button" id="clearFilters" class="pillbtn wide">مسح الفلاتر</button>
+    </div>
+  </div>
+</div>
+
+<div id="cartToast" class="carttoast" role="status" hidden>
+  اتضاف للعربة
+  <button type="button" id="toastOpenCart">شوفي العربة</button>
+</div>
+<button type="button" id="cartBtn" class="cartbtn" aria-label="افتحي العربة، فيها 0 قطعة">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+  العربة
+  <span id="cartCount" class="cartcount">0</span>
+</button>
+
+<div id="cartOverlay" class="sheetoverlay" hidden>
+  <div id="cartSheet" class="sheet" role="dialog" aria-modal="true" aria-label="عربة التسوق"></div>
+</div>
+
+<div id="sheetOverlay" class="sheetoverlay" hidden>
+  <div id="sheet" class="sheet" role="dialog" aria-modal="true"></div>
+</div>
+
+<div id="zoom" class="zoom" hidden role="dialog" aria-modal="true" aria-label="صورة الموديل مكبرة">
+  <button type="button" id="closeZoom" class="zoomclose" aria-label="اقفلي التكبير">قفل</button>
+  <img id="zoomImg" alt="" />
+</div>
+
+<script src="catalog.js?v=20261226-0355"></script>
+<script src="app.js?v=20261226-0355"></script>
+</body>
+</html>

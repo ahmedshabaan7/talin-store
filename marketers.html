@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#a4133c">
+<link rel="manifest" href="/marketers.webmanifest">
+<link rel="icon" type="image/png" href="/assets/marketers-icon-192.png">
+<link rel="apple-touch-icon" href="/assets/marketers-icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>TALIN — قسم المسوقين</title>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("/marketers-sw.js").catch(() => {}));
+}
+</script>
+<style>
+  body{font-family:system-ui,sans-serif;background:#fdf6f8;color:#3d2430;margin:0;padding:16px}
+  main{max-width:900px;margin:auto}
+  h1{color:#a4133c;font-size:24px} h2{font-size:18px;margin-top:28px}
+  .card{background:#fff;border:1px solid #f3d7e0;border-radius:16px;padding:16px;margin:12px 0}
+  label{display:block;margin:10px 0 4px;font-weight:600}
+  input,select,textarea{width:100%;padding:10px;border:1px solid #e5b8c7;border-radius:10px;box-sizing:border-box;font:inherit}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  button{background:#c2185b;color:#fff;border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;margin-top:12px}
+  button.ghost{background:#fff;color:#c2185b;border:1px solid #c2185b}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .err{color:#b00020;font-weight:700}.ok{color:#1b7a43;font-weight:700}
+  .muted{color:#8a6b78;font-size:14px}
+  .badge{display:inline-block;padding:2px 10px;border-radius:99px;background:#fde7ef;font-weight:700}
+  .badge.done{background:#dff5e6}.badge.cancel{background:#eee}
+  .totals{display:flex;gap:10px;flex-wrap:wrap}.totals .card{flex:1;text-align:center;min-width:110px}
+  .totals b{font-size:22px;display:block}
+  [hidden]{display:none!important}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .chip{background:#fff;color:#a4133c;border:1px solid #e5b8c7;border-radius:99px;padding:8px 14px;margin:0;font-weight:700}
+  .chip[aria-pressed="true"]{background:#c2185b;color:#fff;border-color:#c2185b}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
+  .modelcard{background:#fff;border:1px solid #f3d7e0;border-radius:18px;overflow:hidden;cursor:pointer;text-align:right;padding:0;margin:0;color:inherit;font:inherit}
+  .modelcard img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;display:block;background:#fff}
+  .modelcard .body{padding:10px}
+  .modelcard b{display:block}
+  .modelcard .price{color:#a4133c;font-weight:800}
+  .saleprice{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .oldprice{color:#8a6b78;text-decoration:line-through;font-weight:600}
+  .salebadge{background:#a4133c;color:#fff;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:800}
+  .overlay{position:fixed;inset:0;background:rgba(61,36,48,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+  .sheet{background:#fff;border-radius:20px 20px 0 0;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:16px;box-sizing:border-box}
+  .sheet img.main{width:100%;max-height:46vh;object-fit:contain;background:#fff;border-radius:14px}
+  .swatches{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+  .swatch{background:#fff;color:#3d2430;border:2px solid #e5b8c7;border-radius:12px;padding:6px;margin:0;font-weight:600;text-align:center;width:76px}
+  .swatch img{width:100%;height:64px;object-fit:cover;object-position:top;border-radius:8px;display:block}
+  .swatch[aria-pressed="true"]{border-color:#c2185b;outline:2px solid #f8bbd0}
+  .sizes{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+  .qtyrow{display:flex;align-items:center;gap:10px}
+  .qtyrow button{margin:0;padding:8px 16px}
+  .qtyrow input{width:70px;text-align:center}
+  .cartitem{display:flex;gap:10px;align-items:center;border:1px dashed #e5b8c7;border-radius:12px;padding:8px;margin:8px 0}
+  .cartitem img{width:54px;height:68px;object-fit:cover;object-position:top;border-radius:8px}
+  .cartitem .grow{flex:1}
+  .cartitem button{margin:0;padding:6px 10px}
+  .cartbar{position:sticky;bottom:10px;background:#a4133c;color:#fff;border-radius:14px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(164,19,60,.35)}
+  .cartbar button{background:#fff;color:#a4133c;margin:0}
+</style>
+</head>
+<body>
+<main>
+  <h1>TALIN — قسم المسوقين</h1>
+
+  <section id="loginCard" class="card">
+    <label for="code">كود الدخول الخاص بيك</label>
+    <input id="code" autocomplete="off" placeholder="TALM-XXXXX-XXXXX" dir="ltr">
+    <button id="loginBtn">دخول</button>
+    <p id="loginMsg" class="err"></p>
+  </section>
+
+  <section id="app" hidden>
+    <p>أهلًا <b id="marketerName"></b> <button id="logoutBtn" class="ghost">خروج</button></p>
+    <div class="totals">
+      <div class="card"><b id="tOrders">0</b>أوردر</div>
+      <div class="card"><b id="tDelivered">0</b>قطعة اتسلمت وعمولتها مستحقة</div>
+      <div class="card"><b id="tPending">0</b>قطعة لسه</div>
+      <div class="card"><b id="cTotal">0 جنيه</b>إجمالي العمولة المستحقة</div>
+    </div>
+    <div class="totals">
+      <div class="card"><b id="cDelivered">0 جنيه</b>عمولة اللي اتسلم</div>
+      <div class="card"><b id="cPending">0 جنيه</b>عمولة اللي لسه</div>
+    </div>
+    <p class="muted">عمولتك ثابتة 45 جنيه على كل قطعة. اللي اتدفع قبل كده في سجل الدفعات تحت، ومش محسوب في المستحق.</p>
+    <div class="card" id="payoutLog">سجل دفعات العمولة: لسه مفيش دفعات.</div>
+
+    <h2>بياناتي وبيانات استلام العمولة</h2>
+    <form id="profileForm" class="card">
+      <p id="profileWarn" class="err" hidden>كمّل بياناتك الأول عشان تقدر تضيف أوردرات.</p>
+      <label>الاسم الكامل</label><input name="fullName" required placeholder="الاسم الأول واسم العيلة">
+      <label>رقم الموبايل (لازم يكون عليه واتساب)</label>
+      <input name="phone" required inputmode="tel" placeholder="01xxxxxxxxx">
+      <p class="muted"><b>شرط مهم:</b> الرقم ده لازم يكون عليه واتساب، عشان نبعتلك عليه العمولة وإثبات الدفع سكرين شوت على الواتساب.</p>
+      <div class="row">
+        <div><label>طريقة استلام العمولة</label>
+          <select name="payoutMethod" required>
+            <option value="">اختار</option>
+            <option value="vodafone_cash">فودافون كاش</option>
+            <option value="instapay">انستا باي</option>
+          </select></div>
+        <div><label>رقم الكاش أو رقم/حساب انستا باي</label>
+          <input name="payoutAccount" required placeholder="01xxxxxxxxx أو حساب انستا باي"></div>
+      </div>
+      <button>حفظ البيانات</button>
+      <p id="profileMsg"></p>
+    </form>
+
+    <h2>اختار الموديلات من صور الستور</h2>
+    <p class="muted">اضغط على صورة الموديل، اختار اللون والمقاس والكمية، وضيفه للعربة. وبعدين اكتب بيانات العميلة تحت وأكد الأوردر.</p>
+    <input id="search" inputmode="search" placeholder="ابحث بكود الموديل أو اسمه، زي 3166">
+    <div class="chips" id="catChips" role="group" aria-label="القسم"></div>
+    <div class="chips" id="sizeChips" role="group" aria-label="المقاس"></div>
+    <p class="muted" id="gridCount"></p>
+    <div id="grid" class="grid"></div>
+    <p id="gridEmpty" class="muted" hidden>مفيش موديلات مطابقة للبحث أو الفلاتر دي.</p>
+    <div class="cartbar" id="cartBar" hidden>
+      <span id="cartBarText"></span>
+      <button type="button" id="goCheckout">اكتب بيانات العميلة</button>
+    </div>
+
+    <h2>العربة وبيانات العميلة</h2>
+    <form id="orderForm" class="card">
+      <div id="cartItems"><p class="muted">العربة فاضية، اختار موديلات من الصور فوق.</p></div>
+      <label>اسم العميلة</label><input name="customerName" required>
+      <div class="row">
+        <div><label>موبايل 1</label><input name="phone1" required inputmode="tel" placeholder="01xxxxxxxxx"></div>
+        <div><label>موبايل 2 (مختلف)</label><input name="phone2" required inputmode="tel" placeholder="01xxxxxxxxx"></div>
+      </div>
+      <div class="row">
+        <div><label>الوزن (كيلو)</label><input name="weightKg" type="number" min="10" max="250" required></div>
+        <div><label>الطول (سم)</label><input name="heightCm" type="number" min="60" max="220" required></div>
+      </div>
+      <label>المنطقة</label><select name="region" id="region" required></select>
+      <div id="otherRegionWrap" hidden><label>اسم المنطقة</label><input name="otherRegion"></div>
+      <div class="row">
+        <div><label>الشارع</label><input name="street" required></div>
+        <div><label>رقم العمارة</label><input name="building" required></div>
+        <div><label>الدور</label><input name="floor" required></div>
+        <div><label>الشقة</label><input name="apartment" required></div>
+      </div>
+      <label>علامة مميزة (إجبارية)</label><input name="landmark" required>
+      <label>تفاصيل إضافية (اختياري)</label><textarea name="notes"></textarea>
+      <p id="preview"></p>
+      <button id="submitOrder">تأكيد الأوردر</button>
+      <p id="formMsg"></p>
+    </form>
+
+    <h2>أوردراتي</h2>
+    <div>
+      <button class="ghost" data-filter="all">الكل</button>
+      <button class="ghost" data-filter="pending">اللي لسه</button>
+      <button class="ghost" data-filter="delivered">اللي اتسلم</button>
+    </div>
+    <div id="orders"></div>
+  </section>
+</main>
+
+<div id="sheetOverlay" class="overlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="اختيار الموديل">
+    <div id="sheetBody"></div>
+  </div>
+</div>
+
+<script src="catalog.js?v=20261226-0355"></script>
+<script>
+const DATA = window.TALIN_CATALOG;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* Sale زي الستور: سعر أعلى 50% مشطوب + شارة خصم، والحساب بالسعر الرسمي */
+const saleHTML = (price, style = "") => {
+  const old = Math.round(price * 1.5);
+  const off = Math.round((1 - price / old) * 100);
+  return `<span class="saleprice"><s class="oldprice">${old} جنيه</s>` +
+    `<span class="salebadge">خصم ${off}%</span>` +
+    `<span class="price"${style ? ` style="${style}"` : ""}>${price} جنيه</span></span>`;
+};
+let code = sessionStorage.getItem("talin-marketer-code") || "";
+let myOrders = [], filter = "all", myProfile = null;
+let cart = []; // {code,color,sizeChoice,quantity,image,title,price} — كل إضافة صنف لوحده، والمكرر بلون مختلف يفضل منفصل
+let catFilter = "all", sizeFilter = "all", query = "";
+
+function applyProfile(profile) {
+  myProfile = profile;
+  const f = $("profileForm");
+  f.elements.fullName.value = profile.fullName || "";
+  f.elements.phone.value = profile.phone || "";
+  f.elements.payoutMethod.value = profile.payoutMethod || "";
+  f.elements.payoutAccount.value = profile.payoutAccount || "";
+  $("profileWarn").hidden = profile.profileComplete;
+  $("orderForm").querySelectorAll("input,select,textarea,button").forEach(el => {
+    el.disabled = !profile.profileComplete;
+  });
+  if (!profile.profileComplete) {
+    $("formMsg").className = "err";
+    $("formMsg").textContent = "كمّل بياناتك وبيانات استلام العمولة الأول عشان تقدر تضيف أوردر.";
+  }
+}
+
+async function api(path, options = {}) {
+  const res = await fetch(path, { ...options, headers: { "content-type": "application/json", "x-marketer-code": code, ...(options.headers || {}) } });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "حصلت مشكلة، جرب تاني");
+  return data;
+}
+
+/* ---------- شبكة موديلات الستور ---------- */
+function chipRow(el, options, current, onPick) {
+  el.innerHTML = options.map(o =>
+    `<button type="button" class="chip" data-v="${esc(o.value)}" aria-pressed="${o.value === current}">${esc(o.label)}</button>`).join("");
+  el.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => onPick(b.dataset.v)));
+}
+function renderChips() {
+  chipRow($("catChips"),
+    [{ value: "all", label: "كل الأقسام" },
+     ...Object.entries(DATA.categoryLabels).map(([value, label]) => ({ value, label }))],
+    catFilter, v => { catFilter = v; renderChips(); renderGrid(); });
+  chipRow($("sizeChips"),
+    [{ value: "all", label: "كل المقاسات" },
+     ...Object.entries(DATA.sizeGroupLabels).map(([value, label]) => ({ value, label }))],
+    sizeFilter, v => { sizeFilter = v; renderChips(); renderGrid(); });
+}
+function visibleModels() {
+  const q = query.trim();
+  return DATA.models.filter(m =>
+    (catFilter === "all" || m.category === catFilter) &&
+    (sizeFilter === "all" || m.sizeGroup === sizeFilter) &&
+    (!q || String(m.code).includes(q) || (m.title || "").includes(q)));
+}
+function renderGrid() {
+  const list = visibleModels();
+  $("gridCount").textContent = `${list.length} موديل`;
+  $("gridEmpty").hidden = list.length > 0;
+  $("grid").innerHTML = list.map(m => `
+    <button type="button" class="modelcard" data-code="${esc(m.code)}" aria-label="اختيار موديل كود ${esc(m.code)}">
+      <img src="${esc(m.image)}" alt="موديل كود ${esc(m.code)} — ${esc(m.title)}" loading="lazy">
+      <span class="body">
+        <b>كود ${esc(m.code)} — ${esc(m.title)}</b>
+        ${saleHTML(m.price)}
+        <span class="muted">${esc(m.sizeLabel || "")}</span>
+      </span>
+    </button>`).join("");
+  $("grid").querySelectorAll(".modelcard").forEach(card =>
+    card.addEventListener("click", () => openModel(card.dataset.code)));
+}
+$("search").addEventListener("input", e => { query = e.target.value; renderGrid(); });
+
+/* ---------- اختيار اللون والمقاس والكمية ---------- */
+function openModel(modelCode) {
+  const m = DATA.models.find(x => String(x.code) === String(modelCode));
+  if (!m) return;
+  const colors = m.colors || [];
+  let color = colors[0] || null;
+  let size = (m.sizeOptions && m.sizeOptions[0]) || "";
+  let qty = 1;
+  const body = $("sheetBody");
+  const draw = () => {
+    body.innerHTML = `
+      <img class="main" src="${esc(color ? color.image : m.image)}" alt="موديل كود ${esc(m.code)}">
+      <h2 style="margin:10px 0 4px">كود ${esc(m.code)} — ${esc(m.title)}</h2>
+      <p class="muted">${esc(m.fabric || "")}${m.sizeLabel ? " — " + esc(m.sizeLabel) : ""}</p>
+      <p>${saleHTML(m.price, "color:#a4133c;font-weight:800;font-size:20px")}</p>
+      ${colors.length ? `<label>اللون: <b>${esc(color.name)}</b></label>
+      <div class="swatches">${colors.map((c, i) => `
+        <button type="button" class="swatch" data-i="${i}" aria-pressed="${c === color}">
+          <img src="${esc(c.image)}" alt="${esc(c.name)}" loading="lazy">${esc(c.name)}
+        </button>`).join("")}</div>` : ""}
+      ${(m.sizeOptions && m.sizeOptions.length) ? `<label>المقاس</label>
+      <div class="sizes">${m.sizeOptions.map(s => `
+        <button type="button" class="chip" data-size="${esc(s)}" aria-pressed="${s === size}">${esc(s)}</button>`).join("")}</div>` : ""}
+      <label>الكمية</label>
+      <div class="qtyrow">
+        <button type="button" class="ghost" id="qMinus">−</button>
+        <input id="qVal" type="number" min="1" max="10" value="${qty}">
+        <button type="button" class="ghost" id="qPlus">+</button>
+      </div>
+      <button type="button" id="addToCart">ضيف للعربة</button>
+      <button type="button" class="ghost" id="closeSheet">قفل</button>
+      <p id="sheetMsg" class="ok"></p>`;
+    body.querySelectorAll(".swatch").forEach(b => b.addEventListener("click", () => { color = colors[Number(b.dataset.i)]; draw(); }));
+    body.querySelectorAll("[data-size]").forEach(b => b.addEventListener("click", () => { size = b.dataset.size; draw(); }));
+    const qv = body.querySelector("#qVal");
+    const clamp = () => { qty = Math.min(10, Math.max(1, Number(qv.value) || 1)); qv.value = qty; };
+    qv.addEventListener("change", clamp);
+    body.querySelector("#qMinus").addEventListener("click", () => { qv.value = Math.max(1, (Number(qv.value) || 1) - 1); clamp(); });
+    body.querySelector("#qPlus").addEventListener("click", () => { qv.value = Math.min(10, (Number(qv.value) || 1) + 1); clamp(); });
+    body.querySelector("#closeSheet").addEventListener("click", closeSheet);
+    body.querySelector("#addToCart").addEventListener("click", () => {
+      clamp();
+      cart.push({
+        code: String(m.code),
+        color: color ? color.name : "",
+        sizeChoice: size || "",
+        quantity: qty,
+        image: color ? color.image : m.image,
+        title: m.title, price: m.price,
+      });
+      qty = 1; renderCart(); draw();
+      body.querySelector("#sheetMsg").textContent = `اتضاف كود ${m.code}${color ? " " + color.name : ""} ×${qty} للعربة. اقفل وكمل اختيار أو اكتب بيانات العميلة.`;
+    });
+  };
+  draw();
+  $("sheetOverlay").hidden = false;
+}
+function closeSheet() { $("sheetOverlay").hidden = true; }
+$("sheetOverlay").addEventListener("click", e => { if (e.target === $("sheetOverlay")) closeSheet(); });
+$("goCheckout").addEventListener("click", () => $("orderForm").scrollIntoView({ behavior: "smooth" }));
+
+/* ---------- العربة ---------- */
+function renderCart() {
+  $("cartItems").innerHTML = cart.length ? cart.map((i, idx) => `
+    <div class="cartitem">
+      <img src="${esc(i.image)}" alt="كود ${esc(i.code)}">
+      <div class="grow">
+        <b>كود ${esc(i.code)} — ${esc(i.title)}</b>
+        <div class="muted">${esc(i.color || "—")}${i.sizeChoice ? " — مقاس " + esc(i.sizeChoice) : ""} — ${i.price} جنيه</div>
+      </div>
+      <button type="button" class="ghost" data-dec="${idx}">−</button>
+      <b>${i.quantity}</b>
+      <button type="button" class="ghost" data-inc="${idx}">+</button>
+      <button type="button" class="ghost" data-del="${idx}">حذف</button>
+    </div>`).join("")
+    : `<p class="muted">العربة فاضية، اختار موديلات من الصور فوق.</p>`;
+  $("cartItems").querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => { cart.splice(Number(b.dataset.del), 1); renderCart(); }));
+  $("cartItems").querySelectorAll("[data-inc]").forEach(b => b.addEventListener("click", () => { const i = cart[Number(b.dataset.inc)]; i.quantity = Math.min(10, i.quantity + 1); renderCart(); }));
+  $("cartItems").querySelectorAll("[data-dec]").forEach(b => b.addEventListener("click", () => { const i = cart[Number(b.dataset.dec)]; i.quantity = Math.max(1, i.quantity - 1); renderCart(); }));
+  const pieces = cart.reduce((s, i) => s + i.quantity, 0);
+  $("cartBar").hidden = pieces === 0;
+  $("cartBarText").textContent = `العربة: ${pieces} قطعة`;
+  preview();
+}
+function collectItems() {
+  return cart.map(i => ({ code: i.code, color: i.color, sizeChoice: i.sizeChoice, quantity: i.quantity }));
+}
+function shippingFor(region) {
+  for (const g of DATA.shippingGroups) if (g.regions.includes(region)) return g.price;
+  return null;
+}
+function preview() {
+  const items = collectItems();
+  const pieces = items.reduce((s, i) => s + i.quantity, 0);
+  const subtotal = cart.reduce((s, i) => s + i.quantity * i.price, 0);
+  const region = $("region").value;
+  const shipping = region && region !== DATA.otherRegion ? shippingFor(region) : null;
+  const total = shipping === null ? null : subtotal + shipping;
+  const deposit = pieces >= 5 && total !== null ? Math.round(total * 0.2) : null;
+  $("preview").textContent = pieces === 0 ? "" :
+    `${pieces} قطعة — المجموع ${subtotal} جنيه — الشحن ${shipping === null ? "هيتأكد" : shipping + " جنيه"}` +
+    (total !== null ? ` — الإجمالي ${total} جنيه` : "") +
+    (pieces >= 5 ? ` — ديبوزيت 20%${deposit !== null ? " = " + deposit + " جنيه" : ""} انستا باي أو فودافون كاش على 01015484013 بشرط سكرين التحويل على واتساب` : " — دفع عند الاستلام من غير ديبوزيت");
+}
+
+function renderOrders() {
+  const list = myOrders.filter(o =>
+    filter === "all" ? true :
+    filter === "delivered" ? o.status === "اتسلّم" :
+    o.status !== "اتسلّم" && o.status !== "ملغي");
+  $("orders").innerHTML = list.map(o => `
+    <div class="card">
+      <b>${esc(o.orderRef)}</b>
+      <span class="badge ${o.status === "اتسلّم" ? "done" : o.status === "ملغي" ? "cancel" : ""}">${esc(o.status)}</span>
+      <div>${esc(o.itemsSummary).replace(/\n/g, "<br>")}</div>
+      <div>${o.pieceCount} قطعة — الإجمالي ${o.total ?? "هيتأكد مع الشحن"} جنيه${o.deposit ? ` — ديبوزيت ${o.deposit} جنيه` : ""}</div>
+      <div>${esc(o.customerName)} — ${esc(o.region)} — ${esc(o.address)}</div>
+    </div>`).join("") || "<p>مفيش أوردرات هنا لسه.</p>";
+}
+
+function renderPayoutLog(payouts) {
+  const methodLabel = (m) => m === "vodafone_cash" ? "فودافون كاش" :
+    m === "instapay" ? "انستا باي" : "";
+  if (!payouts.length) {
+    $("payoutLog").textContent = "سجل دفعات العمولة: لسه مفيش دفعات.";
+    return;
+  }
+  const paidTotal = payouts.reduce((sum, x) => sum + x.amount, 0);
+  $("payoutLog").innerHTML =
+    `<b>سجل دفعات العمولة</b> (اللي اتدفع قبل كده: ${paidTotal} جنيه)` +
+    payouts.map((x) => `<div class="muted">• ${esc(new Date(x.paidAt).toLocaleString("ar-EG"))}
+      — ${x.pieces} قطعة — <b>${x.amount} جنيه</b>
+      ${methodLabel(x.payoutMethod) ? `— ${esc(methodLabel(x.payoutMethod))}` : ""}${x.payoutAccount ? ` على <span dir="ltr">${esc(x.payoutAccount)}</span>` : ""}</div>`).join("");
+}
+
+async function loadOrders() {
+  const data = await api("/api/marketer/orders");
+  $("marketerName").textContent = data.marketer.name;
+  myOrders = data.orders;
+  $("tOrders").textContent = data.totals.orders;
+  $("tDelivered").textContent = data.totals.deliveredPieces;
+  $("tPending").textContent = data.totals.pendingPieces;
+  $("cDelivered").textContent = `${data.totals.deliveredCommission ?? data.totals.deliveredPieces * 45} جنيه`;
+  $("cPending").textContent = `${data.totals.pendingCommission ?? data.totals.pendingPieces * 45} جنيه`;
+  $("cTotal").textContent = `${data.totals.dueCommission ?? data.totals.totalCommission ?? (data.totals.deliveredPieces + data.totals.pendingPieces) * 45} جنيه`;
+  renderPayoutLog(data.payouts || []);
+  applyProfile(data.marketer);
+  renderOrders();
+}
+
+async function enter() {
+  const data = await api("/api/marketer/login", { method: "POST" });
+  sessionStorage.setItem("talin-marketer-code", code);
+  $("loginCard").hidden = true;
+  $("app").hidden = false;
+  $("marketerName").textContent = data.marketer.name;
+  applyProfile(data.marketer);
+  renderChips();
+  renderGrid();
+  renderCart();
+  await loadOrders();
+}
+
+$("region").innerHTML = DATA.shippingGroups.map(g =>
+  `<optgroup label="شحن ${g.price} جنيه">${g.regions.map(r => `<option>${esc(r)}</option>`).join("")}</optgroup>`).join("") +
+  `<option value="${esc(DATA.otherRegion)}">منطقة تانية مش في القايمة</option>`;
+$("region").addEventListener("change", () => {
+  $("otherRegionWrap").hidden = $("region").value !== DATA.otherRegion;
+  preview();
+});
+document.querySelectorAll("[data-filter]").forEach(b =>
+  b.addEventListener("click", () => { filter = b.dataset.filter; renderOrders(); }));
+
+$("loginBtn").addEventListener("click", async () => {
+  code = $("code").value.trim().toUpperCase();
+  try { await enter(); } catch { $("loginMsg").textContent = "الكود غلط، اتأكد منه وجرب تاني."; }
+});
+$("logoutBtn").addEventListener("click", () => {
+  sessionStorage.removeItem("talin-marketer-code");
+  location.reload();
+});
+
+$("profileForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  try {
+    const data = await api("/api/marketer/profile", {
+      method: "PATCH",
+      body: JSON.stringify({
+        fullName: f.get("fullName"), phone: f.get("phone"),
+        payoutMethod: f.get("payoutMethod"), payoutAccount: f.get("payoutAccount"),
+      }),
+    });
+    $("marketerName").textContent = data.marketer.name;
+    applyProfile(data.marketer);
+    $("profileMsg").className = "ok";
+    $("profileMsg").textContent = "بياناتك اتحفظت، وتقدر تضيف أوردرات دلوقتي.";
+    $("formMsg").textContent = "";
+    await loadOrders();
+  } catch {
+    $("profileMsg").className = "err";
+    $("profileMsg").textContent = "البيانات ما اتحفظتش: اتأكد من الاسم الكامل، ورقم موبايل 11 رقم يبدأ بـ01 وعليه واتساب، ورقم الكاش أو حساب انستا باي.";
+  }
+});
+
+$("orderForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!cart.length) {
+    $("formMsg").className = "err";
+    $("formMsg").textContent = "العربة فاضية، اختار موديلات من الصور فوق الأول.";
+    return;
+  }
+  const f = new FormData(e.target);
+  const region = f.get("region") === DATA.otherRegion ? String(f.get("otherRegion") || "").trim() : f.get("region");
+  const payload = {
+    items: collectItems(),
+    customerName: f.get("customerName"), phone1: f.get("phone1"), phone2: f.get("phone2"),
+    weightKg: Number(f.get("weightKg")), heightCm: Number(f.get("heightCm")),
+    region, street: f.get("street"), building: f.get("building"),
+    floor: f.get("floor"), apartment: f.get("apartment"),
+    landmark: f.get("landmark"), notes: f.get("notes") || "",
+  };
+  try {
+    const data = await api("/api/marketer/orders", { method: "POST", body: JSON.stringify(payload) });
+    $("formMsg").className = "ok";
+    $("formMsg").textContent = `اتسجل الأوردر ${data.orderRef} باسمك — ${data.pieceCount} قطعة — الإجمالي ${data.total ?? "هيتأكد مع الشحن"} جنيه` +
+      (data.deposit ? ` — ديبوزيت ${data.deposit} جنيه على 01015484013 مع سكرين التحويل` : "");
+    e.target.reset();
+    cart = []; renderCart();
+    await loadOrders();
+  } catch (err) {
+    $("formMsg").className = "err";
+    $("formMsg").textContent = "الأوردر ما اتسجلش: اتأكد من البيانات (موبايلين مختلفين، عنوان مفصل بعلامة مميزة، لون ومقاس كل صنف).";
+  }
+});
+
+if (code) enter().catch(() => { code = ""; sessionStorage.removeItem("talin-marketer-code"); });
+</script>
+</body>
+</html>
